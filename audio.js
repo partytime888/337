@@ -12,19 +12,54 @@
       this.bpm = 118;
       this.fever = false;
       this.onBeatCb = null;
+      this.unlocked = false;
+
+      // Proactively unlock Web Audio on first user gesture (crucial for iOS Safari / WKWebView!)
+      const unlockHandler = () => {
+        this.ensure();
+        if (this.ctx && this.ctx.state === 'running') {
+          this.unlocked = true;
+          ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach((ev) => {
+            window.removeEventListener(ev, unlockHandler, true);
+          });
+        }
+      };
+      ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach((ev) => {
+        window.addEventListener(ev, unlockHandler, { capture: true, passive: true });
+      });
     }
 
     ensure() {
+      // Allow Web Audio to play on iOS 17+ even when hardware silent switch is ON
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {}
+
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return false;
         this.ctx = new AudioCtx();
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : 0.42;
+        this.master.gain.value = this.muted ? 0 : 0.68;
         this.master.connect(this.ctx.destination);
       }
-      if (this.ctx.state === 'suspended') {
+
+      if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
         this.ctx.resume().catch(() => {});
+      }
+
+      // 1-sample silent buffer kick to reliably unlock iOS Web Audio inside a gesture
+      if (!this.unlocked) {
+        try {
+          const buf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate || 44100);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+          if (this.ctx.state === 'running') this.unlocked = true;
+        } catch (_) {}
       }
       return true;
     }
@@ -32,7 +67,7 @@
     setMuted(m) {
       this.muted = !!m;
       if (this.master && this.ctx) {
-        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.42, this.ctx.currentTime, 0.02);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.68, this.ctx.currentTime, 0.02);
       }
     }
 
@@ -45,12 +80,17 @@
     startMusic(bpm = 118, fever = false) {
       this.bpm = bpm;
       this.fever = fever;
+      this.ensure();
       if (this.musicActive) {
         this.restartScheduler();
         return;
       }
       this.musicActive = true;
       this.beatIndex = 0;
+      // Instant cheerful kickoff ping so user hears sound immediately!
+      if (!this.muted && this.ctx && this.ctx.state === 'running') {
+        this.playBeatStep(this.beatIndex++);
+      }
       this.restartScheduler();
     }
 
@@ -67,7 +107,12 @@
       if (this.beatTimer) clearInterval(this.beatTimer);
       const stepMs = (60 / this.bpm / 2) * 1000; // eighth notes
       this.beatTimer = setInterval(() => {
-        if (!this.musicActive || !this.ctx || this.ctx.state !== 'running') return;
+        if (!this.musicActive || !this.ctx) return;
+        if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+          this.ctx.resume().catch(() => {});
+          return;
+        }
+        if (this.ctx.state !== 'running') return;
         this.playBeatStep(this.beatIndex++);
       }, stepMs);
     }

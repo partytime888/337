@@ -97,6 +97,14 @@ html, body {
 .round-pill {
   background: linear-gradient(135deg, #4b215a, #702459);
   border-color: #f9d478;
+  max-width: 240px;
+  overflow: hidden;
+}
+
+#hud-round-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .round-dot {
@@ -118,7 +126,15 @@ html, body {
   color: var(--ink);
   border-color: var(--ink);
   transform-origin: center;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  min-width: 82px;
+  justify-content: center;
+}
+
+.combo-pill.combo-inactive {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .combo-pill.fever {
@@ -132,6 +148,7 @@ html, body {
   font-size: 20px;
   font-weight: 900;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .combo-text {
@@ -170,12 +187,15 @@ html, body {
 .progress-title strong {
   color: var(--gold);
   font-size: 17px;
+  font-variant-numeric: tabular-nums;
 }
 
 .progress-vol {
   color: #fde68a;
   font-weight: 800;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .progress-track {
@@ -921,6 +941,7 @@ html, body {
   border: 4px solid var(--ink);
   border-radius: 20px;
   padding: 10px 14px;
+  height: 68px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -930,6 +951,7 @@ html, body {
   transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.08s ease;
   overflow: hidden;
   text-align: left;
+  min-width: 0;
 }
 
 .arcade-pad.pressed,
@@ -1021,12 +1043,18 @@ html, body {
   font-size: 16px;
   font-weight: 900;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pad-label small {
   font-size: 11px;
   font-weight: 700;
   opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
 .charge-bar {
@@ -1098,28 +1126,57 @@ html, body {
   }
 
   .hud {
-    gap: 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+    gap: 6px 6px;
+    align-items: center;
   }
 
   .hud-left {
-    gap: 6px;
+    grid-area: left;
+    gap: 4px;
     min-width: 0;
+    height: 34px;
+    overflow: hidden;
+  }
+
+  .hud-center {
+    grid-area: center;
+    width: 100%;
+    order: 0;
   }
 
   .hud-right {
-    gap: 6px;
+    grid-area: right;
+    gap: 5px;
+    height: 34px;
+    flex: 0 0 auto;
   }
 
   .pill {
     padding: 4px 10px;
     font-size: 12px;
     border-width: 2.5px;
-    gap: 5px;
+    gap: 4px;
+    height: 34px;
   }
 
   .round-pill {
-    max-width: 152px;
+    max-width: none;
+    min-width: 0;
+    flex: 1 1 auto;
     overflow: hidden;
+  }
+
+  .combo-pill {
+    width: 58px;
+    min-width: 58px;
+    max-width: 58px;
+    padding: 4px 6px;
+    flex: 0 0 58px;
   }
 
   #hud-round-label {
@@ -1128,7 +1185,11 @@ html, body {
   }
 
   .combo-num {
-    font-size: 15px;
+    font-size: 14px;
+  }
+
+  .combo-text {
+    font-size: 10.5px;
   }
 
   .score-pill strong {
@@ -1348,7 +1409,7 @@ html, body {
   }
 
   .arcade-pad {
-    min-height: 76px;
+    height: 76px;
     padding: 10px 10px;
     border-radius: 18px;
     border-width: 3px;
@@ -1367,13 +1428,14 @@ html, body {
 
   .pad-label strong {
     font-size: 15px;
-    white-space: normal;
+    white-space: nowrap;
     line-height: 1.15;
   }
 
   .pad-label small {
     font-size: 10.5px;
     margin-top: 2px;
+    white-space: nowrap;
   }
 
   .poster-preview-wrap img {

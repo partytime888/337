@@ -940,11 +940,12 @@
     el.hudScore.textContent = state.score.toLocaleString();
 
     if (state.combo >= 2) {
-      el.hudComboWrap.classList.remove('hidden');
+      el.hudComboWrap.classList.remove('combo-inactive');
       el.hudCombo.textContent = state.combo;
       el.hudComboWrap.classList.toggle('fever', state.fever);
     } else {
-      el.hudComboWrap.classList.add('hidden');
+      el.hudComboWrap.classList.add('combo-inactive');
+      el.hudComboWrap.classList.remove('fever');
     }
 
     // Spacebar pad updates
@@ -961,7 +962,7 @@
       el.padSpace.classList.toggle('ready', ready);
       el.padSpaceIcon.textContent = ready ? '💨' : '🍋';
       el.padSpaceTitle.textContent = ready ? '放醒酒嗝!' : '醒酒嗝';
-      el.padSpaceSub.textContent = ready ? '已满! 按下醒酒-24%' : `充能中 ${state.burpCharge}/8`;
+      el.padSpaceSub.textContent = ready ? '已满! 醒酒-24%' : `充能 ${state.burpCharge}/8`;
     }
   }
 
