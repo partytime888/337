@@ -248,6 +248,7 @@
     btnStartHell: document.getElementById('btn-start-hell'),
     titleBest: document.getElementById('title-best'),
     btnMute: document.getElementById('btn-mute'),
+    titleTopActions: document.getElementById('title-top-actions'),
     btnTitleMute: document.getElementById('btn-title-mute'),
     btnPause: document.getElementById('btn-pause'),
     btnResume: document.getElementById('btn-resume'),
@@ -502,6 +503,7 @@
   function startGame(hellMode = false) {
     Sound.ensure();
     hideAllOverlays();
+    el.titleTopActions.classList.add('hidden');
     el.hud.classList.remove('hidden');
     el.controls.classList.remove('hidden');
 
@@ -560,6 +562,7 @@
     el.hud.classList.add('hidden');
     el.controls.classList.add('hidden');
     el.ovTitle.classList.remove('hidden');
+    el.titleTopActions.classList.remove('hidden');
     state.tipsy = 18;
     state.fever = false;
     state.charState = 'idle';
@@ -572,6 +575,7 @@
     Sound.playGameOver();
     el.hud.classList.add('hidden');
     el.controls.classList.add('hidden');
+    el.titleTopActions.classList.remove('hidden');
 
     if (state.score > save.bestScore) {
       save.bestScore = state.score;
@@ -611,6 +615,7 @@
     Sound.playVictoryFanfare();
     el.hud.classList.add('hidden');
     el.controls.classList.add('hidden');
+    el.titleTopActions.classList.remove('hidden');
 
     const perfectPct = state.judgedCount > 0 ? Math.round((state.perfectCount / state.judgedCount) * 100) : 100;
     const { rank, epithet } = computeRank(perfectPct);

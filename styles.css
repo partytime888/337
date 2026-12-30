@@ -31,6 +31,7 @@ html, body {
   font-family: var(--font-cute);
   background: radial-gradient(circle at 50% 20%, #4b2358 0%, #24122e 55%, #160a1d 100%);
   color: var(--cream);
+  overscroll-behavior: none;
 }
 
 .hidden {
@@ -39,12 +40,17 @@ html, body {
 
 .app-shell {
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px 12px;
+  padding:
+    max(10px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   gap: 8px;
 }
 
@@ -266,19 +272,25 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  container-type: size;
+}
+
+.stage-box {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 16 / 9), 1280px);
+  height: min(100cqh, calc(100cqw * 9 / 16), 720px);
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 4px solid #f7d88b;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 4px var(--ink);
+  background: #2b183a;
 }
 
 .canvas-frame {
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: 1280px;
-  max-height: 720px;
-  aspect-ratio: 16 / 9;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 4px solid #f7d88b;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 4px var(--ink);
   background: #2b183a;
 }
 
@@ -308,8 +320,9 @@ html, body {
 
 .title-top-actions {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
 }
 
 .title-hero {
@@ -396,6 +409,28 @@ html, body {
   align-items: center;
   gap: 8px;
   box-shadow: 0 4px 0 var(--ink);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.legend-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.legend-emoji {
+  display: none;
+  flex: 0 0 auto;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mobile-tip {
+  display: none;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 235, 195, 0.8);
 }
 
 .legend-beer { background: linear-gradient(180deg, #fff1b8, #fbbf24); color: var(--ink); }
@@ -406,8 +441,10 @@ html, body {
 .legend-card strong {
   display: block;
   font-size: 13px;
-  line-height: 1.15;
+  line-height: 1.2;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .legend-card small {
@@ -519,8 +556,12 @@ html, body {
 
 /* ---------- Modal (Pause & Poster) ---------- */
 .overlay-modal {
-  background: rgba(16, 7, 22, 0.62);
-  backdrop-filter: blur(5px);
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  padding: 16px;
+  background: rgba(16, 7, 22, 0.72);
+  backdrop-filter: blur(6px);
 }
 
 .modal-card {
@@ -1008,10 +1049,10 @@ html, body {
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .legend-row {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .controls {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .arcade-pad {
@@ -1036,7 +1077,416 @@ html, body {
   }
 }
 
-@media (max-height: 680px) {
+/* Portrait phone / narrow screen: crisp 16:9 canvas on TOP, zero-clip cards & thumb pads BELOW! */
+@media (max-width: 768px) and (orientation: portrait), (max-width: 560px) {
+  html, body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    justify-content: flex-start;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+
+  .hud {
+    gap: 6px;
+  }
+
+  .hud-left {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .hud-right {
+    gap: 6px;
+  }
+
+  .pill {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-width: 2.5px;
+    gap: 5px;
+  }
+
+  .round-pill {
+    max-width: 152px;
+    overflow: hidden;
+  }
+
+  #hud-round-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .combo-num {
+    font-size: 15px;
+  }
+
+  .score-pill strong {
+    font-size: 15px;
+    min-width: 34px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 15px;
+    border-width: 2.5px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .progress-card {
+    max-width: none;
+    padding: 5px 10px 6px;
+    border-width: 2.5px;
+    border-radius: 14px;
+  }
+
+  .progress-title strong {
+    font-size: 15px;
+  }
+
+  .drink-mini-row {
+    font-size: 10.5px;
+    gap: 4px;
+  }
+
+  .mini-chip {
+    padding: 1px 6px;
+  }
+
+  .stage-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: auto;
+    container-type: normal;
+    align-items: stretch;
+  }
+
+  .stage-box {
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .canvas-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid #f7d88b;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 3px var(--ink);
+  }
+
+  .title-top-actions {
+    top: 8px;
+    right: 8px;
+  }
+
+  /* Stack overlays cleanly BELOW the crisp 16:9 canvas on portrait phones! */
+  .overlay-title,
+  .overlay-gameover,
+  .overlay-victory {
+    position: static;
+    inset: auto;
+    padding: 0;
+    background: none;
+    justify-content: center;
+    align-items: stretch;
+    pointer-events: auto;
+  }
+
+  .title-hero {
+    width: 100%;
+    padding: 18px 14px 16px;
+    border-radius: 22px;
+    border-width: 3px;
+    backdrop-filter: none;
+    box-shadow: 0 8px 0 rgba(25, 10, 32, 0.72);
+  }
+
+  .title-ribbon {
+    font-size: 11.5px;
+    padding: 4px 12px;
+    border-width: 2.5px;
+  }
+
+  .game-title {
+    font-size: 36px;
+    letter-spacing: 1px;
+  }
+
+  .game-subtitle {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .legend-row {
+    margin: 12px 0 14px;
+    gap: 8px;
+  }
+
+  .legend-card {
+    padding: 8px 9px;
+    gap: 7px;
+    border-radius: 14px;
+    border-width: 2.5px;
+  }
+
+  .legend-card .keycap {
+    display: none;
+  }
+
+  .legend-emoji {
+    display: inline-block;
+  }
+
+  .legend-card strong {
+    font-size: 12.5px;
+    white-space: normal;
+  }
+
+  .legend-card small {
+    font-size: 10px;
+  }
+
+  .cta-btn {
+    padding: 11px 22px;
+    font-size: 17px;
+    border-width: 3px;
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  .mode-row .cta-btn {
+    width: 100%;
+  }
+
+  .mobile-tip {
+    display: block;
+  }
+
+  .gameover-card {
+    width: 100%;
+    padding: 16px 14px 14px;
+    border-radius: 22px;
+    border-width: 3px;
+  }
+
+  .gameover-card h2 {
+    font-size: 24px;
+  }
+
+  .go-drinks {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .overlay-victory {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .victory-banner {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    font-size: 15px;
+    padding: 7px 14px;
+    border-width: 3px;
+  }
+
+  .victory-panel {
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    border-radius: 20px;
+    border-width: 3px;
+  }
+
+  .vic-rank-stamp {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    font-size: 20px;
+  }
+
+  .vic-title-wrap h2 {
+    font-size: 17px;
+  }
+
+  .vic-actions .cta-btn {
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+
+  /* Giant thumb-friendly 2x2 arcade buttons! */
+  .controls {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .arcade-pad {
+    min-height: 76px;
+    padding: 10px 10px;
+    border-radius: 18px;
+    border-width: 3px;
+    justify-content: center;
+    text-align: left;
+    gap: 8px;
+  }
+
+  .pad-key {
+    display: none;
+  }
+
+  .pad-icon {
+    font-size: 28px;
+  }
+
+  .pad-label strong {
+    font-size: 15px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .pad-label small {
+    font-size: 10.5px;
+    margin-top: 2px;
+  }
+
+  .poster-preview-wrap img {
+    max-height: 58dvh;
+  }
+}
+
+/* Compact phone landscape (e.g., 844x390) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app-shell {
+    padding: 4px max(10px, env(safe-area-inset-left)) 6px max(10px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+  .hud {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .hud-center {
+    order: 0;
+    width: auto;
+  }
+  .progress-card {
+    padding: 3px 10px;
+  }
+  .drink-mini-row {
+    display: none;
+  }
+  .pill {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+  .controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .arcade-pad {
+    padding: 5px 8px;
+    border-radius: 14px;
+    border-width: 3px;
+    min-height: 44px;
+  }
+  .pad-key {
+    display: none;
+  }
+  .pad-icon {
+    font-size: 20px;
+  }
+  .pad-label strong {
+    font-size: 13px;
+  }
+  .pad-label small {
+    display: none;
+  }
+  .title-hero {
+    padding: 12px 14px;
+    border-radius: 20px;
+    width: min(460px, 68%);
+  }
+  .game-title {
+    font-size: 28px;
+  }
+  .game-subtitle {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .legend-row {
+    margin: 8px 0;
+    gap: 6px;
+  }
+  .legend-card {
+    padding: 5px 7px;
+  }
+  .legend-card small {
+    display: none;
+  }
+  .title-ribbon {
+    font-size: 10px;
+    padding: 2px 10px;
+    margin-bottom: 4px;
+  }
+  .cta-btn {
+    padding: 7px 18px;
+    font-size: 14px;
+  }
+  .victory-banner {
+    font-size: 14px;
+    padding: 4px 14px;
+  }
+  .victory-panel {
+    width: min(290px, 46%);
+    padding: 8px 10px;
+  }
+  .vic-rank-stamp {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 16px;
+  }
+  .vic-metrics {
+    margin-bottom: 6px;
+  }
+  .vic-actions .cta-btn {
+    padding: 5px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 769px) {
   .app-shell {
     padding: 6px 10px 8px;
     gap: 6px;

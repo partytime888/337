@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>爱喝酒的 337 · 干杯大作战</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -53,46 +53,52 @@
 
     <!-- Main Game Stage Canvas -->
     <main class="stage-wrap">
-      <div class="canvas-frame" id="canvas-frame">
-        <canvas id="game-canvas" width="1280" height="720"></canvas>
+      <div class="stage-box" id="stage-box">
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="game-canvas" width="1280" height="720"></canvas>
+          <div class="title-top-actions" id="title-top-actions">
+            <button id="btn-title-mute" class="icon-btn" type="button" title="声音开关" aria-label="声音开关">🔊</button>
+          </div>
+        </div>
 
         <!-- Title Overlay -->
         <section id="overlay-title" class="overlay overlay-title">
-          <div class="title-top-actions">
-            <button id="btn-title-mute" class="icon-btn" type="button" title="声音开关" aria-label="声音开关">🔊</button>
-          </div>
           <div class="title-hero">
-            <div class="title-ribbon">✨ 深夜小酒馆 · 72 瓶通关大挑战 ✨</div>
+            <div class="title-ribbon">✨ 深夜小酒馆 · 72 瓶通关挑战 ✨</div>
             <h1 class="game-title">爱喝酒的 <span>337</span></h1>
             <p class="game-subtitle">干杯大作战 · 啤酒 + 动力 + <strong>轩尼诗 VSOP</strong> = <strong>33.7 升</strong></p>
 
             <div class="legend-row">
               <div class="legend-card legend-beer">
                 <span class="keycap">A</span>
-                <div>
+                <span class="legend-emoji" aria-hidden="true">🍺</span>
+                <div class="legend-text">
                   <strong>啤酒</strong>
                   <small>1下畅饮 · 清凉微醒</small>
                 </div>
               </div>
               <div class="legend-card legend-dongli">
                 <span class="keycap">S</span>
-                <div>
+                <span class="legend-emoji" aria-hidden="true">⚡</span>
+                <div class="legend-text">
                   <strong>动力</strong>
                   <small>极速连发 · 霓虹飙车</small>
                 </div>
               </div>
               <div class="legend-card legend-vsop">
                 <span class="keycap">D</span>
-                <div>
+                <span class="legend-emoji" aria-hidden="true">🥃</span>
+                <div class="legend-text">
                   <strong>轩尼诗 VSOP</strong>
-                  <small>连拍×2 · 开瓶再闷！</small>
+                  <small>连拍×2 · 开瓶再闷</small>
                 </div>
               </div>
               <div class="legend-card legend-burp">
                 <span class="keycap keycap-wide">Space</span>
-                <div>
+                <span class="legend-emoji" aria-hidden="true">🍋</span>
+                <div class="legend-text">
                   <strong>醒酒嗝 / 吹瓶</strong>
-                  <small>抓柠檬 · 关键时刻保命</small>
+                  <small>抓柠檬 · 关键保命</small>
                 </div>
               </div>
             </div>
@@ -103,20 +109,7 @@
             </div>
 
             <div id="title-best" class="best-badge hidden"></div>
-          </div>
-        </section>
-
-        <!-- Pause Overlay -->
-        <section id="overlay-pause" class="overlay overlay-modal hidden">
-          <div class="modal-card">
-            <div class="modal-badge">中场休息</div>
-            <h2>先喘口气~</h2>
-            <p class="modal-desc">337 还在吧台边等你继续干杯！</p>
-            <div class="modal-actions">
-              <button id="btn-resume" class="cta-btn cta-primary" type="button">▶ 继续狂饮</button>
-              <button id="btn-pause-restart" class="cta-btn cta-secondary" type="button">↻ 重新开局</button>
-              <button id="btn-pause-title" class="cta-btn cta-ghost" type="button">返回首页</button>
-            </div>
+            <p class="mobile-tip">📱 手机直接点击下方大按钮干杯 · 横屏画面更大更爽</p>
           </div>
         </section>
 
@@ -198,25 +191,39 @@
             </div>
           </aside>
         </section>
-
-        <!-- Poster Modal -->
-        <section id="overlay-poster" class="overlay overlay-modal hidden">
-          <div class="poster-modal-card">
-            <div class="poster-head">
-              <h3>337 封神荣誉海报</h3>
-              <button id="btn-poster-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
-            </div>
-            <div class="poster-preview-wrap">
-              <img id="poster-img" alt="爱喝酒的 337 封神海报" />
-            </div>
-            <div class="modal-actions">
-              <a id="btn-poster-download" class="cta-btn cta-gold" download="337_封神海报.png" href="#">💾 下载保存 PNG</a>
-              <button id="btn-poster-done" class="cta-btn cta-ghost" type="button">返回大秀</button>
-            </div>
-          </div>
-        </section>
       </div>
     </main>
+
+    <!-- Pause Overlay (fixed full viewport modal so mobile never clips it!) -->
+    <section id="overlay-pause" class="overlay overlay-modal hidden">
+      <div class="modal-card">
+        <div class="modal-badge">中场休息</div>
+        <h2>先喘口气~</h2>
+        <p class="modal-desc">337 还在吧台边等你继续干杯！</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="cta-btn cta-primary" type="button">▶ 继续狂饮</button>
+          <button id="btn-pause-restart" class="cta-btn cta-secondary" type="button">↻ 重新开局</button>
+          <button id="btn-pause-title" class="cta-btn cta-ghost" type="button">返回首页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Poster Modal (fixed full viewport modal so mobile previews full poster cleanly!) -->
+    <section id="overlay-poster" class="overlay overlay-modal hidden">
+      <div class="poster-modal-card">
+        <div class="poster-head">
+          <h3>337 封神荣誉海报</h3>
+          <button id="btn-poster-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="poster-preview-wrap">
+          <img id="poster-img" alt="爱喝酒的 337 封神海报" />
+        </div>
+        <div class="modal-actions">
+          <a id="btn-poster-download" class="cta-btn cta-gold" download="337_封神海报.png" href="#">💾 下载保存 PNG</a>
+          <button id="btn-poster-done" class="cta-btn cta-ghost" type="button">返回大秀</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Bottom Arcade Controls (active during gameplay / boss) -->
     <footer id="controls" class="controls hidden" aria-label="喝酒操作按键">
