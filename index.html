@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>爱喝酒的 337 · 干杯大作战</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Floating HUD (visible during play/boss/roundClear) -->
+    <header id="hud" class="hud hidden" aria-label="游戏状态栏">
+      <div class="hud-left">
+        <div class="pill round-pill">
+          <span class="round-dot"></span>
+          <span id="hud-round-label">第 1 局 · 热身开场</span>
+        </div>
+        <div id="hud-combo-wrap" class="pill combo-pill hidden">
+          <span class="combo-num" id="hud-combo">0</span>
+          <span class="combo-text">连击</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="progress-card">
+          <div class="progress-top">
+            <span class="progress-title">
+              <strong id="hud-bottles">0</strong> / <span id="hud-bottles-total">72</span> 瓶
+            </span>
+            <span class="progress-vol" id="hud-volume">0.0 / 33.7 L</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="hud-progress-fill"></div>
+            <div class="progress-shine"></div>
+          </div>
+          <div class="drink-mini-row">
+            <span class="mini-chip beer-chip">🍺 <b id="hud-beer">0</b>/<span id="hud-beer-total">26</span></span>
+            <span class="mini-chip dongli-chip">⚡ <b id="hud-dongli">0</b>/<span id="hud-dongli-total">27</span></span>
+            <span class="mini-chip vsop-chip">🥃 <b id="hud-vsop">0</b>/<span id="hud-vsop-total">19</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="pill score-pill">
+          <span class="score-label">得分</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <button id="btn-mute" class="icon-btn" type="button" title="声音开关" aria-label="声音开关">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="暂停 (Esc / P)" aria-label="暂停">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage Canvas -->
+    <main class="stage-wrap">
+      <div class="canvas-frame" id="canvas-frame">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Title Overlay -->
+        <section id="overlay-title" class="overlay overlay-title">
+          <div class="title-top-actions">
+            <button id="btn-title-mute" class="icon-btn" type="button" title="声音开关" aria-label="声音开关">🔊</button>
+          </div>
+          <div class="title-hero">
+            <div class="title-ribbon">✨ 深夜小酒馆 · 72 瓶通关大挑战 ✨</div>
+            <h1 class="game-title">爱喝酒的 <span>337</span></h1>
+            <p class="game-subtitle">干杯大作战 · 啤酒 + 动力 + <strong>轩尼诗 VSOP</strong> = <strong>33.7 升</strong></p>
+
+            <div class="legend-row">
+              <div class="legend-card legend-beer">
+                <span class="keycap">A</span>
+                <div>
+                  <strong>啤酒</strong>
+                  <small>1下畅饮 · 清凉微醒</small>
+                </div>
+              </div>
+              <div class="legend-card legend-dongli">
+                <span class="keycap">S</span>
+                <div>
+                  <strong>动力</strong>
+                  <small>极速连发 · 霓虹飙车</small>
+                </div>
+              </div>
+              <div class="legend-card legend-vsop">
+                <span class="keycap">D</span>
+                <div>
+                  <strong>轩尼诗 VSOP</strong>
+                  <small>连拍×2 · 开瓶再闷！</small>
+                </div>
+              </div>
+              <div class="legend-card legend-burp">
+                <span class="keycap keycap-wide">Space</span>
+                <div>
+                  <strong>醒酒嗝 / 吹瓶</strong>
+                  <small>抓柠檬 · 关键时刻保命</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="mode-row">
+              <button id="btn-start" class="cta-btn cta-primary" type="button">🍻 开始狂饮！</button>
+              <button id="btn-start-hell" class="cta-btn cta-hell hidden" type="button">🔥 地狱巅峰 1.3×</button>
+            </div>
+
+            <div id="title-best" class="best-badge hidden"></div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section id="overlay-pause" class="overlay overlay-modal hidden">
+          <div class="modal-card">
+            <div class="modal-badge">中场休息</div>
+            <h2>先喘口气~</h2>
+            <p class="modal-desc">337 还在吧台边等你继续干杯！</p>
+            <div class="modal-actions">
+              <button id="btn-resume" class="cta-btn cta-primary" type="button">▶ 继续狂饮</button>
+              <button id="btn-pause-restart" class="cta-btn cta-secondary" type="button">↻ 重新开局</button>
+              <button id="btn-pause-title" class="cta-btn cta-ghost" type="button">返回首页</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="overlay-gameover" class="overlay overlay-gameover hidden">
+          <div class="gameover-card">
+            <div class="go-badge">💫 断片啦！</div>
+            <h2 id="go-title">337 有点晕了~</h2>
+            <p id="go-quip" class="go-quip">“桌子怎么在自己转圈圈呀……”</p>
+            <div class="go-stats">
+              <div class="stat-box"><span>已喝瓶数</span><strong id="go-bottles">0 / 72</strong></div>
+              <div class="stat-box"><span>已喝容量</span><strong id="go-volume">0.0 L</strong></div>
+              <div class="stat-box"><span>最高连击</span><strong id="go-combo">0</strong></div>
+              <div class="stat-box"><span>最终得分</span><strong id="go-score">0</strong></div>
+            </div>
+            <div class="go-drinks">
+              <span>🍺 <b id="go-beer">0</b> 瓶</span>
+              <span>⚡ <b id="go-dongli">0</b> 瓶</span>
+              <span>🥃 轩尼诗 VSOP <b id="go-vsop">0</b> 瓶</span>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-retry" class="cta-btn cta-primary" type="button">🔥 扶我起来，还能喝！</button>
+              <button id="btn-go-title" class="cta-btn cta-ghost" type="button">返回首页</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Victory Showcase Overlay (leaves center stage wide open for 337's bottle pyramid!) -->
+        <section id="overlay-victory" class="overlay overlay-victory hidden">
+          <div class="victory-banner">
+            <span class="victory-spark">👑</span>
+            <span id="vic-banner-title">爱喝酒的 337 · 千杯不倒封神！</span>
+            <span class="victory-spark">🥂</span>
+          </div>
+
+          <aside class="victory-panel">
+            <div class="vic-header">
+              <div class="vic-rank-stamp" id="vic-rank">SSS</div>
+              <div class="vic-title-wrap">
+                <div class="vic-tag" id="vic-mode-tag">经典酒局通关</div>
+                <h2 id="vic-epithet">轩尼诗战神 · 337</h2>
+              </div>
+            </div>
+
+            <div class="vic-drink-list">
+              <div class="vic-drink-row">
+                <span class="vd-name">🍺 啤酒</span>
+                <span class="vd-qty"><b id="vic-beer">26</b> 瓶</span>
+                <span class="vd-vol">13.00 L</span>
+              </div>
+              <div class="vic-drink-row">
+                <span class="vd-name">⚡ 动力</span>
+                <span class="vd-qty"><b id="vic-dongli">27</b> 瓶</span>
+                <span class="vd-vol">7.43 L</span>
+              </div>
+              <div class="vic-drink-row vic-drink-vsop">
+                <span class="vd-name">🥃 轩尼诗 VSOP</span>
+                <span class="vd-qty"><b id="vic-vsop">19</b> 瓶</span>
+                <span class="vd-vol">13.30 L</span>
+              </div>
+              <div class="vic-drink-total">
+                <span>总计干杯</span>
+                <strong id="vic-total">72 瓶 · 33.7 L</strong>
+              </div>
+            </div>
+
+            <div class="vic-metrics">
+              <div><span>总分</span><strong id="vic-score">0</strong></div>
+              <div><span>最高连击</span><strong id="vic-combo">0</strong></div>
+              <div><span>完美率</span><strong id="vic-perfect">100%</strong></div>
+              <div><span>耗时</span><strong id="vic-time">0s</strong></div>
+            </div>
+
+            <div class="vic-actions">
+              <button id="btn-vic-cheer" class="cta-btn cta-gold" type="button">🎉 放礼花干杯！</button>
+              <button id="btn-vic-poster" class="cta-btn cta-primary" type="button">📸 生成封神海报</button>
+              <button id="btn-vic-hell" class="cta-btn cta-hell" type="button">🔥 挑战地狱巅峰</button>
+              <button id="btn-vic-retry" class="cta-btn cta-secondary" type="button">↻ 再战一局</button>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Poster Modal -->
+        <section id="overlay-poster" class="overlay overlay-modal hidden">
+          <div class="poster-modal-card">
+            <div class="poster-head">
+              <h3>337 封神荣誉海报</h3>
+              <button id="btn-poster-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+            </div>
+            <div class="poster-preview-wrap">
+              <img id="poster-img" alt="爱喝酒的 337 封神海报" />
+            </div>
+            <div class="modal-actions">
+              <a id="btn-poster-download" class="cta-btn cta-gold" download="337_封神海报.png" href="#">💾 下载保存 PNG</a>
+              <button id="btn-poster-done" class="cta-btn cta-ghost" type="button">返回大秀</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Arcade Controls (active during gameplay / boss) -->
+    <footer id="controls" class="controls hidden" aria-label="喝酒操作按键">
+      <button id="pad-beer" class="arcade-pad pad-beer" data-action="beer" type="button">
+        <span class="pad-key">A</span>
+        <span class="pad-icon" aria-hidden="true">🍺</span>
+        <span class="pad-label">
+          <strong>啤酒</strong>
+          <small>清爽微醒</small>
+        </span>
+      </button>
+
+      <button id="pad-dongli" class="arcade-pad pad-dongli" data-action="dongli" type="button">
+        <span class="pad-key">S</span>
+        <span class="pad-icon" aria-hidden="true">⚡</span>
+        <span class="pad-label">
+          <strong>动力</strong>
+          <small>极速连喝</small>
+        </span>
+      </button>
+
+      <button id="pad-vsop" class="arcade-pad pad-vsop" data-action="vsop" type="button">
+        <span class="pad-key">D</span>
+        <span class="pad-icon" aria-hidden="true">🥃</span>
+        <span class="pad-label">
+          <strong>轩尼诗 VSOP</strong>
+          <small>连拍 ×2 干杯</small>
+        </span>
+      </button>
+
+      <button id="pad-space" class="arcade-pad pad-space" data-action="space" type="button">
+        <span class="pad-key pad-key-wide">Space</span>
+        <span class="pad-icon" id="pad-space-icon" aria-hidden="true">🍋</span>
+        <span class="pad-label">
+          <strong id="pad-space-title">醒酒嗝</strong>
+          <small id="pad-space-sub">充能中 0/8</small>
+        </span>
+        <span class="charge-bar"><span id="pad-space-fill"></span></span>
+      </button>
+    </footer>
+  </div>
+
+  <script src="assets/sprites.js"></script>
+  <script src="art.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
